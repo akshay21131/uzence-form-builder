@@ -1,3 +1,14 @@
+## 🔗 Project Links
+
+- GitHub Repository: https://github.com/akshay21131/uzence-form-builder
+- Live Storybook Preview: https://698508a43acd78bf25d2397b-vuntkmqwr.chromatic.com/
+
+---
+
+## 📦 Project Description
+
+This project demonstrates a dynamic form builder using React, TypeScript, and Storybook.
+It includes a FormFieldRenderer that dynamically renders form fields based on schema configuration.
 # React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
