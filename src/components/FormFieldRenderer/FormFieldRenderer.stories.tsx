@@ -1,34 +1,87 @@
-import type { Meta, StoryObj } from "@storybook/react";
-import { useState } from "react";
-import { FormFieldRenderer } from "./FormFieldRenderer";
-import type { TextFieldSchema } from "./FormFieldRenderer";
+import React, { useState } from "react";
+import FormFieldRenderer, { FieldSchema } from "./FormFieldRenderer";
 
-const meta: Meta<typeof FormFieldRenderer> = {
+export default {
   title: "Form/FormFieldRenderer",
   component: FormFieldRenderer,
 };
 
-export default meta;
+const Wrapper = ({ schema }: { schema: FieldSchema[] }) => {
+  const [values, setValues] = useState<Record<string, any>>({});
 
-type Story = StoryObj<typeof FormFieldRenderer>;
+  return (
+    <>
+      {schema.map((field) => (
+        <FormFieldRenderer
+          key={field.id}
+          field={field}
+          value={values[field.id]}
+          values={values}
+          onChange={(val) =>
+            setValues((prev) => ({ ...prev, [field.id]: val }))
+          }
+        />
+      ))}
+    </>
+  );
+};
 
-export const TextFieldExample: Story = {
-  render: () => {
-    const [value, setValue] = useState("");
+export const BasicForm = {
+  render: () => (
+    <Wrapper
+      schema={[
+        {
+          id: "name",
+          type: "text",
+          label: "Name",
+          required: true,
+          placeholder: "Enter your name",
+        },
+        {
+          id: "subscribe",
+          type: "checkbox",
+          label: "Subscribe to newsletter",
+        },
+      ]}
+    />
+  ),
+};
 
-    const field: TextFieldSchema = {
-      type: "text",
-      id: "name",
-      label: "Name",
-      placeholder: "Enter your name",
-    };
+export const ConditionalField = {
+  render: () => (
+    <Wrapper
+      schema={[
+        {
+          id: "subscribe",
+          type: "checkbox",
+          label: "Subscribe",
+        },
+        {
+          id: "email",
+          type: "text",
+          label: "Email",
+          placeholder: "Enter email",
+          visibleWhen: { fieldId: "subscribe", equals: true },
+        },
+      ]}
+    />
+  ),
+};
 
-    return (
-      <FormFieldRenderer
-        field={field}
-        value={value}
-        onChange={setValue}
-      />
-    );
-  },
+export const SelectField = {
+  render: () => (
+    <Wrapper
+      schema={[
+        {
+          id: "country",
+          type: "select",
+          label: "Country",
+          options: [
+            { label: "India", value: "IN" },
+            { label: "USA", value: "US" },
+          ],
+        },
+      ]}
+    />
+  ),
 };

@@ -1,41 +1,112 @@
-import { TextField } from "../TextField/TextField";
+import React from "react";
 
-/* ✅ EXPORT THE SCHEMA */
-export type TextFieldSchema = {
-  type: "text";
+/* ================= TYPES ================= */
+
+export type BaseField = {
   id: string;
   label: string;
+  required?: boolean;
+  visibleWhen?: {
+    fieldId: string;
+    equals: any;
+  };
+};
+
+export type TextField = BaseField & {
+  type: "text";
   placeholder?: string;
-  error?: string;
 };
 
-type FieldSchema = TextFieldSchema;
+export type CheckboxField = BaseField & {
+  type: "checkbox";
+};
 
-type FormFieldRendererProps = {
+export type SelectField = BaseField & {
+  type: "select";
+  options: { label: string; value: string }[];
+};
+
+export type FieldSchema = TextField | CheckboxField | SelectField;
+
+type Props = {
   field: FieldSchema;
-  value: string;
-  onChange: (value: string) => void;
+  value: any;
+  values: Record<string, any>;
+  onChange: (value: any) => void;
 };
 
-export const FormFieldRenderer = ({
+/* ================= COMPONENT ================= */
+
+const FormFieldRenderer: React.FC<Props> = ({
   field,
   value,
+  values,
   onChange,
-}: FormFieldRendererProps) => {
-  switch (field.type) {
-    case "text":
-      return (
-        <TextField
-          id={field.id}
-          label={field.label}
-          placeholder={field.placeholder}
-          error={field.error}
-          value={value}
-          onChange={onChange}
-        />
-      );
-
-    default:
-      return null;
+}) => {
+  // Conditional visibility
+  if (
+    field.visibleWhen &&
+    values[field.visibleWhen.fieldId] !== field.visibleWhen.equals
+  ) {
+    return null;
   }
+
+  // Validation
+  const error =
+    field.required && (value === undefined || value === "")
+      ? "This field is required"
+      : null;
+
+  const renderField = () => {
+    switch (field.type) {
+      case "text":
+        return (
+          <input
+            type="text"
+            placeholder={field.placeholder}
+            value={value || ""}
+            onChange={(e) => onChange(e.target.value)}
+          />
+        );
+
+      case "checkbox":
+        return (
+          <input
+            type="checkbox"
+            checked={!!value}
+            onChange={(e) => onChange(e.target.checked)}
+          />
+        );
+
+      case "select":
+        return (
+          <select
+            value={value || ""}
+            onChange={(e) => onChange(e.target.value)}
+          >
+            <option value="">Select</option>
+            {field.options.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+        );
+
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <div style={{ marginBottom: 16 }}>
+      <label style={{ display: "block", fontWeight: "bold" }}>
+        {field.label}
+      </label>
+      {renderField()}
+      {error && <p style={{ color: "red" }}>{error}</p>}
+    </div>
+  );
 };
+
+export default FormFieldRenderer;
